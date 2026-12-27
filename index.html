@@ -1,1 +1,233 @@
 
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Секретное сообщение ❤️</title>
+<style>
+:root{--red:#ff315d;--pink:#ff7895;--bg:#050507}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#f7e9ee;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;min-height:100svh;overflow:hidden}
+.screen{min-height:100svh;display:none;align-items:center;justify-content:center;flex-direction:column;padding:20px;text-align:center}
+.screen.active{display:flex}
+.muted{color:#a7a0a6}
+.terminal{font-size:clamp(14px,3.5vw,18px);line-height:2;text-align:left;width:min(520px,100%)}
+.green{color:#ff6383}
+button{font:inherit;color:white;background:#a80f39;border:1px solid #ff527a;padding:15px 24px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;box-shadow:0 0 18px #ff315d25}
+button:active{transform:scale(.97)}
+.secret{margin-top:26px}
+.small{font-size:12px;color:#a99ca3;margin-top:16px}
+
+/* Сердце стало меньше */
+.heart-wrap{
+ width:min(76vw,490px);
+ aspect-ratio:600/550;
+ max-height:49vh;
+ position:relative;
+}
+.heart{position:absolute;inset:0}
+.heart svg{width:100%;height:100%;overflow:visible}
+.word{
+ font-family:Georgia,serif;
+ font-weight:normal;
+ fill:#ff496f;
+ opacity:0;
+}
+.word:nth-child(3n){fill:#ff9ab0}
+.word:nth-child(4n){fill:#ffd1dc}
+
+.center-name{
+ position:absolute;z-index:3;top:50%;
+ transform:translate(-50%,-50%);
+ font-family:Georgia,serif;
+ font-size:clamp(17px,4vw,25px);
+ color:#fff0f4;
+ text-shadow:0 0 7px #ff315d;
+ opacity:0;
+}
+.irma{left:34%}
+.vlad{left:66%}
+.plus{
+ position:absolute;z-index:4;left:50%;top:54%;
+ transform:translate(-50%,-50%);
+ font-family:Georgia,serif;
+ font-size:clamp(22px,5vw,32px);
+ color:#fff0f4;text-shadow:0 0 8px #ff315d;
+ opacity:0;
+}
+.heart.play .left-group{animation:leftIn 1.8s ease forwards}
+.heart.play .right-group{animation:rightIn 1.8s ease 2.3s forwards}
+.heart.play .irma{animation:fadeIn .8s ease 1.2s forwards}
+.heart.play .vlad{animation:fadeIn .8s ease 3.3s forwards}
+.heart.play .plus{animation:fadeIn .8s ease 3.8s forwards}
+.heart.play .word{animation:fadeIn .6s ease forwards}
+@keyframes leftIn{
+ from{opacity:0;transform:translateX(-12px)}
+ to{opacity:1;transform:translateX(0)}
+}
+@keyframes rightIn{
+ from{opacity:0;transform:translateX(25px)}
+ to{opacity:1;transform:translateX(0)}
+}
+@keyframes fadeIn{to{opacity:.95}}
+
+.final{font-family:Georgia,serif;font-size:clamp(28px,7vw,48px);color:#ff7796}
+.sub{max-width:500px;line-height:1.8;color:#d8cbd0}
+.again{margin-top:25px;background:transparent}
+.footer{position:fixed;bottom:12px;left:0;right:0;text-align:center;color:#6e6269;font-size:10px;letter-spacing:.1em}
+</style>
+</head>
+<body>
+
+<section class="screen active" id="start">
+ <div class="terminal">
+  <div><span class="muted">[system]</span> Initializing heart.PROTOCOL_v2...</div>
+  <div><span class="muted">[status]</span> <span class="green">READY</span></div>
+  <p style="color:#e7cbd3;margin-top:34px">&gt; Секретное сообщение для тебя. Открой его.</p>
+ </div>
+ <button class="secret" id="open">♡ Секретное сообщение</button>
+ <div class="small">(просто нажми в любом месте сердца)</div>
+</section>
+
+<section class="screen" id="heartScreen">
+ <div class="heart-wrap">
+  <div class="heart" id="heart">
+   <svg id="heartSvg" viewBox="0 0 600 550" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+     <clipPath id="leftClip"><path d="M300 145 C190 15 25 65 25 190 C25 360 250 500 300 550 Z"/></clipPath>
+     <clipPath id="rightClip"><path d="M300 145 C410 15 575 65 575 190 C575 360 350 500 300 550 Z"/></clipPath>
+    </defs>
+    <g id="leftGroup" class="left-group" clip-path="url(#leftClip)"></g>
+    <g id="rightGroup" class="right-group" clip-path="url(#rightClip)"></g>
+   </svg>
+   <div class="center-name irma">Ирма</div>
+   <div class="center-name vlad">Влад</div>
+   <div class="plus">+</div>
+  </div>
+ </div>
+ <p class="sub">По отдельности мы просто две половинки, а вместе — целый мир ❤️</p>
+ <button id="continue">Продолжить ♥</button>
+</section>
+
+<section class="screen" id="final">
+ <div class="final">Я люблю тебя ❤️</div>
+ <p class="sub">Ты — моё любимое совпадение в этом огромном мире. Спасибо, что ты есть. Я выбирал бы тебя снова и снова.</p>
+ <p class="green">[ message delivered successfully ]</p>
+ <button class="again" id="again">Посмотреть ещё раз</button>
+</section>
+
+<div class="footer">A LITTLE SECRET MADE WITH LOVE</div>
+
+<script>
+const love=[
+"I love you","Te amo","Je t’aime","Ich liebe dich","Ti amo",
+"Eu te amo","Te quiero","Seni seviyorum","Я тебя люблю","愛してる",
+"사랑해","أحبك","Я кохаю тебе","Ik hou van jou",
+"Jag älskar dig","Rakastan sinua","Kocham cię","Szeretlek",
+"Volim te","Te iubesc","Mahal kita","Nakupenda",
+"Mi amas vin","Anh yêu em","我爱你","我愛你",
+"ฉันรักคุณ","Mon amour","Nalingi yo","Aloha wau iā ʻoe",
+"Люблю тебе","Ya lyublyu tebya","Të dua","S'agapo"
+];
+
+const compliments=[
+"Ты самая нежная","Ты моё счастье","Ты невероятная",
+"У тебя прекрасная улыбка","Ты моё солнышко",
+"Ты делаешь мир лучше","Ты самая красивая",
+"Мне повезло с тобой","Ты моё вдохновение",
+"Ты особенная","Ты мой любимый человек",
+"Твои глаза прекрасны","Ты даришь мне тепло",
+"С тобой я счастлив","Ты моё чудо",
+"Ты прекрасна во всём","Ты мой уют",
+"Ты моя радость","Ты мой целый мир",
+"Ты нежность","Ты моя любовь","Ты моё сокровище",
+"Ты волшебная","Ты мой лучик"
+];
+
+const NS="http://www.w3.org/2000/svg";
+const svg=document.getElementById("heartSvg");
+
+function inside(x,y,side){
+ const path=document.createElementNS(NS,"path");
+ path.setAttribute("d",side==="left"
+ ?"M300 145 C190 15 25 65 25 190 C25 360 250 500 300 550 Z"
+ :"M300 145 C410 15 575 65 575 190 C575 360 350 500 300 550 Z");
+ svg.appendChild(path);
+ const length=path.getTotalLength();
+ let crossings=0;
+ for(let i=0;i<=length;i+=4){
+  const p=path.getPointAtLength(i);
+  const next=path.getPointAtLength(Math.min(i+4,length));
+  if((p.y>y)!==(next.y>y)){
+   const hit=p.x+(next.x-p.x)*(y-p.y)/(next.y-p.y);
+   if(hit>x)crossings++;
+  }
+ }
+ svg.removeChild(path);
+ return crossings%2===1;
+}
+
+function makeWords(id,side){
+ const group=document.getElementById(id);
+ const list=side==="left"?love:compliments;
+ const min=side==="left"?28:302;
+ const max=side==="left"?298:572;
+ const used=[];
+ let attempts=0;
+ const target=95;
+
+ while(used.length<target && attempts<2200){
+  attempts++;
+  const size=8+Math.random()*1.3;
+  const phrase=list[Math.floor(Math.random()*list.length)];
+  const t=document.createElementNS(NS,"text");
+  t.setAttribute("class","word");
+  t.setAttribute("font-size",size);
+  t.setAttribute("text-anchor","middle");
+  t.textContent=phrase;
+  group.appendChild(t);
+  const width=t.getComputedTextLength();
+  const x=min+Math.random()*(max-min);
+  const y=55+Math.random()*455;
+  t.setAttribute("x",x);
+  t.setAttribute("y",y);
+  const box={x:x-width/2,y:y-size,w:width,h:size*1.3};
+  const corners=[
+   [box.x,box.y],[box.x+box.w,box.y],
+   [box.x,box.y+box.h],[box.x+box.w,box.y+box.h]
+  ];
+  const fits=corners.every(p=>inside(p[0],p[1],side));
+  const overlap=used.some(b=>
+   box.x<b.x+b.w+2 && box.x+box.w+2>b.x &&
+   box.y<b.y+b.h+2 && box.y+box.h+2>b.y
+  );
+  if(!fits||overlap){
+   group.removeChild(t);
+   continue;
+  }
+  used.push(box);
+  t.style.animationDelay=(Math.random()*1.5).toFixed(2)+"s";
+ }
+}
+
+makeWords("leftGroup","left");
+makeWords("rightGroup","right");
+
+function show(id){
+ document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+}
+document.getElementById("open").onclick=()=>{
+ show("heartScreen");
+ const heart=document.getElementById("heart");
+ heart.classList.remove("play");
+ void heart.offsetWidth;
+ heart.classList.add("play");
+};
+document.getElementById("continue").onclick=()=>show("final");
+document.getElementById("again").onclick=()=>show("start");
+</script>
+</body>
+</html>
+
