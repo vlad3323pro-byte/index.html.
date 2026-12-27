@@ -20,7 +20,8 @@ body {
  color:#f7e9ee;
  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
  min-height:100svh;
- overflow:hidden;
+ overflow-x:hidden;
+ overflow-y:auto;
 }
 
 .screen {
@@ -182,7 +183,32 @@ button:active {transform:scale(.97)}
  color:#6e6269;
  font-size:10px;
  letter-spacing:.1em;
+ pointer-events:none;
 }
+
+/* Небольшая кнопка музыки */
+.music-button {
+ position:fixed;
+ z-index:100;
+ right:18px;
+ bottom:42px;
+ width:46px;
+ height:46px;
+ padding:0;
+ border-radius:50%;
+ background:#170910;
+ border:1px solid #ff527a;
+ color:#ff91aa;
+ font-size:20px;
+ letter-spacing:0;
+ text-transform:none;
+ box-shadow:0 0 16px #ff315d35;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+}
+
+.music-button.is-off {opacity:.55}
 
 @media(max-height:650px) {
  .heart-wrap {
@@ -262,6 +288,14 @@ button:active {transform:scale(.97)}
 
  <button class="again" id="again">Посмотреть ещё раз</button>
 </section>
+
+<!-- Музыка хранится рядом с index.html в файле music.mp3 -->
+<audio id="backgroundMusic" src="music.mp3" preload="auto" loop playsinline></audio>
+
+<button class="music-button is-off" id="musicButton"
+        aria-label="Включить музыку" title="Включить или выключить музыку">
+ 🎵
+</button>
 
 <div class="footer">A LITTLE SECRET MADE WITH LOVE</div>
 
@@ -436,7 +470,6 @@ function fillHeart(group,rows,list,shortList) {
 
    let chosen=chooseWord(list,shortList,remaining,size);
 
-   // Если не помещается, пробуем чуть меньший размер.
    if(!chosen) {
     size=7.8;
     chosen=chooseWord(list,shortList,remaining,size);
@@ -453,7 +486,6 @@ function fillHeart(group,rows,list,shortList) {
 
    group.appendChild(text);
 
-   // Небольшой промежуток, без больших пустых зон.
    x+=chosen.width+1.2;
   }
  });
@@ -462,6 +494,78 @@ function fillHeart(group,rows,list,shortList) {
 fillHeart(leftGroup,leftRows,love,shortLove);
 fillHeart(rightGroup,rightRows,compliments,shortCompliments);
 
+
+// ======================================
+// МУЗЫКА: ОТРЫВОК 2:17–2:34
+// Файл music.mp3 уже содержит только этот фрагмент.
+// ======================================
+
+const music=document.getElementById("backgroundMusic");
+const musicButton=document.getElementById("musicButton");
+
+let musicEnabled=false;
+let fadeTimer=null;
+
+// Плавно поднимаем громкость примерно за 3 секунды.
+function fadeInMusic() {
+ clearInterval(fadeTimer);
+ music.volume=0;
+
+ const targetVolume=0.65;
+ const steps=30;
+ let step=0;
+
+ fadeTimer=setInterval(()=>{
+  if(!musicEnabled || music.paused) {
+   clearInterval(fadeTimer);
+   return;
+  }
+
+  step++;
+  music.volume=Math.min(targetVolume,targetVolume*step/steps);
+
+  if(step>=steps) {
+   clearInterval(fadeTimer);
+  }
+ },100);
+}
+
+async function playMusic(restart=false) {
+ musicEnabled=true;
+ musicButton.classList.remove("is-off");
+ musicButton.setAttribute("aria-label","Выключить музыку");
+
+ if(restart) {
+  music.currentTime=0;
+ }
+
+ try {
+  await music.play();
+  fadeInMusic();
+ } catch(error) {
+  musicEnabled=false;
+  musicButton.classList.add("is-off");
+  musicButton.setAttribute("aria-label","Включить музыку");
+  alert("Не удалось запустить музыку. Проверь, что файл music.mp3 лежит рядом с index.html, и нажми 🎵 ещё раз.");
+ }
+}
+
+function pauseMusic() {
+ musicEnabled=false;
+ clearInterval(fadeTimer);
+ music.pause();
+ musicButton.classList.add("is-off");
+ musicButton.setAttribute("aria-label","Включить музыку");
+}
+
+// Кнопка музыки: пауза или продолжение.
+musicButton.addEventListener("click",()=>{
+ if(musicEnabled) {
+  pauseMusic();
+ } else {
+  playMusic(false);
+ }
+});
 
 // Переключение экранов.
 function show(id) {
@@ -472,6 +576,7 @@ function show(id) {
  document.getElementById(id).classList.add("active");
 }
 
+// Музыка запускается от нажатия пользователя.
 document.getElementById("open").onclick=()=>{
  show("heartScreen");
 
@@ -481,6 +586,7 @@ document.getElementById("open").onclick=()=>{
  void heart.offsetWidth;
 
  heart.classList.add("play");
+ playMusic(true);
 };
 
 document.getElementById("continue").onclick=()=>{
@@ -490,6 +596,14 @@ document.getElementById("continue").onclick=()=>{
 document.getElementById("again").onclick=()=>{
  show("start");
 };
+
+// Если фрагмент закончился, начинаем его сначала.
+music.addEventListener("ended",()=>{
+ if(musicEnabled) {
+  music.currentTime=0;
+  music.play().then(fadeInMusic).catch(()=>{});
+ }
+});
 
 </script>
 </body>
